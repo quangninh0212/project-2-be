@@ -49,6 +49,11 @@ export const search = async (req: Request, res: Response) => {
       ];
     }
 
+    // Position
+    if(req.query.position) {
+      find.position = req.query.position;
+    }
+
     const jobs = await Job
       .find(find)
       .sort({
