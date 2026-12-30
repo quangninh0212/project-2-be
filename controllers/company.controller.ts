@@ -77,11 +77,13 @@ export const loginPost = async (req: Request, res: Response) => {
   )
 
   // Lưu token vào cookie
+  const isProduction = process.env.NODE_ENV === "production";
+  const sameSite = (process.env.COOKIE_SAMESITE as "lax" | "strict" | "none") || "lax";
   res.cookie("token", token, {
     maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production" ? true : false, // false: http, true: https
-    sameSite: "lax" // Cho phép gửi cookie giữa các domain
+    secure: isProduction, // false: http, true: https
+    sameSite: sameSite
   })
 
   res.json({
@@ -316,7 +318,7 @@ export const list = async (req: Request, res: Response) => {
       page = currentPage;
     }
   }
-  const totalRecord = await Job.countDocuments({});
+  const totalRecord = await AccountCompany.countDocuments({});
   const totalPage = Math.ceil(totalRecord/limitItems);
   if(page > totalPage && totalPage != 0) {
     page = totalPage;

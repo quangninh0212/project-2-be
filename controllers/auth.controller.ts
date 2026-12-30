@@ -3,6 +3,16 @@ import jwt from "jsonwebtoken";
 import AccountUser from "../models/account-user.model";
 import AccountCompany from "../models/account-company.model";
 
+const clearAuthCookie = (res: Response) => {
+  const isProduction = process.env.NODE_ENV === "production";
+  const sameSite = (process.env.COOKIE_SAMESITE as "lax" | "strict" | "none") || "lax";
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: sameSite
+  });
+};
+
 export const check = async (req: Request, res: Response) => {
   try {
     const token = req.cookies.token;
@@ -72,14 +82,14 @@ export const check = async (req: Request, res: Response) => {
     }
 
     if(!existAccountUser && !existAccountCompany) {
-      res.clearCookie("token");
+      clearAuthCookie(res);
       res.json({
         code: "error",
         message: "Token không hợp lệ!"
       });
     }
   } catch (error) {
-    res.clearCookie("token");
+    clearAuthCookie(res);
     res.json({
       code: "error",
       message: "Token không hợp lệ!"
@@ -88,7 +98,7 @@ export const check = async (req: Request, res: Response) => {
 }
 
 export const logout = async (req: Request, res: Response) => {
-  res.clearCookie("token");
+  clearAuthCookie(res);
   res.json({
     code: "success",
     message: "Đã đăng xuất!"

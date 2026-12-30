@@ -9,15 +9,28 @@ import cookieParser = require('cookie-parser');
 dotenv.config();
 
 const app = express();
-const port = 4000;
+const port = process.env.PORT || 4000;
+
+app.set("trust proxy", 1);
 
 // Kết nối DB
 connectDB();
 
-// Cấu hình CORS
+// Cấu hình CORS (hỗ trợ nhiều domain ngăn cách bằng dấu phẩy qua FRONTEND_URL)
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: "http://localhost:3000",
-  methods: ["GET", "POST", "PATCH", "DELETE"],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes("*")) {
+      callback(null, true);
+    } else {
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    }
+  },
+  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true // Cho phép gửi cookie
 }));
@@ -27,6 +40,11 @@ app.use(express.json());
 
 // Cấu hình lấy cookie
 app.use(cookieParser());
+
+// Health check cho Render / giám sát dịch vụ
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
 
 // Thiết lập đường dẫn
 app.use("/", routes);
