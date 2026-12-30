@@ -23,9 +23,9 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
     cities.map((c) => [c.name || "", c.id])
   );
 
-  // Mật khẩu chung cho tài khoản demo: 123456
+  // Mật khẩu chung cho tài khoản demo: Admin@123 (đạt đủ quy tắc validate >= 8 ký tự, hoa, thường, số, ký tự đặc biệt)
   const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash("123456", salt);
+  const hashedPassword = await bcrypt.hash("Admin@123", salt);
 
   // 2. Tài khoản doanh nghiệp (khớp Top Công Ty IT trên HeaderMenu)
   const companiesData = [
@@ -341,7 +341,7 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
   ]);
 
   console.log(
-    `[Seed project-2-be] Đã nạp: ${cities.length} thành phố, ${companies.length} công ty, ${jobs.length} việc làm, 2 ứng viên (ungvien@gmail.com / 123456), 4 CV mẫu.`
+    `[Seed project-2-be] Đã nạp: ${cities.length} thành phố, ${companies.length} công ty, ${jobs.length} việc làm, 2 ứng viên (ungvien@gmail.com / Admin@123), 4 CV mẫu.`
   );
 }
 
