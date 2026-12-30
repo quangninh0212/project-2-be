@@ -41,7 +41,15 @@ app.use(express.json());
 // Cấu hình lấy cookie
 app.use(cookieParser());
 
-// Health check cho Render / giám sát dịch vụ
+// Health check & trang gốc cho Render / giám sát dịch vụ
+app.get("/", (_req, res) => {
+  res.json({
+    status: "ok",
+    message: "IT Jobs Backend API is running",
+    health: "/health"
+  });
+});
+
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
